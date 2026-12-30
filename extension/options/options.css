@@ -1,0 +1,282 @@
+/* Dead Internet Detector - Options Page Styles */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── First-run privacy banner (Step 46) ─────────────────────────────────── */
+.privacy-banner {
+  background-color: #0f172a;
+  color: #f8fafc;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.privacy-banner-inner {
+  max-width: 640px;
+  width: 90%;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 36px 40px;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+}
+
+.privacy-banner-inner h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-bottom: 16px;
+}
+
+.privacy-banner-inner p {
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.privacy-banner-inner ul {
+  margin: 0 0 20px 20px;
+  color: #94a3b8;
+}
+
+.privacy-banner-inner ul li {
+  margin-bottom: 8px;
+}
+
+.privacy-banner-inner ul li strong {
+  color: #f1f5f9;
+}
+
+.privacy-banner-inner code {
+  background: #0f172a;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12px;
+  color: #7dd3fc;
+}
+
+.privacy-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+/* ── Main layout ────────────────────────────────────────────────────────── */
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+.header {
+  margin-bottom: 28px;
+}
+
+.header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.header p {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+}
+
+.card h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 12px;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* ── Sensitivity slider (Step 45) ───────────────────────────────────────── */
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.slider-label {
+  font-size: 12px;
+  color: #64748b;
+  min-width: 28px;
+}
+
+#sensitivitySlider {
+  flex: 1;
+  appearance: none;
+  height: 4px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  outline: none;
+  cursor: pointer;
+}
+
+#sensitivitySlider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0ea5e9;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#sensitivitySlider::-webkit-slider-thumb:hover {
+  background: #0284c7;
+}
+
+.sensitivity-readout {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0ea5e9;
+  min-width: 38px;
+  text-align: right;
+}
+
+.slider-note {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* ── Platform / feature toggles ─────────────────────────────────────────── */
+.toggle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #0ea5e9;
+  cursor: pointer;
+}
+
+/* ── Text fields ─────────────────────────────────────────────────────────── */
+.field-group {
+  margin-bottom: 14px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 5px;
+}
+
+.field-group input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #1e293b;
+  background: #f8fafc;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.field-group input:focus {
+  border-color: #0ea5e9;
+  background: #fff;
+}
+
+.notice-text {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* ── Notice card ─────────────────────────────────────────────────────────── */
+.notice-card {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+}
+
+.notice-card h2 {
+  color: #0369a1;
+}
+
+.notice-card p {
+  font-size: 13px;
+  color: #0c4a6e;
+}
+
+/* ── Actions ─────────────────────────────────────────────────────────────── */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.btn-primary {
+  padding: 9px 22px;
+  background: #0ea5e9;
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-primary:hover {
+  background: #0284c7;
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.save-status {
+  font-size: 12px;
+  color: #10b981;
+  font-weight: 600;
+}

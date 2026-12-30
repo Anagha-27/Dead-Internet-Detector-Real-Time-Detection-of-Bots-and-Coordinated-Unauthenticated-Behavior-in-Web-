@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: dead-internet-detector
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /v1/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: DID_API_KEY
+        generateValue: true
+      - key: DATA_DIR
+        value: /app/backend/data
+    disk:
+      name: did-storage
+      mountPath: /app/backend/data
+      sizeGB: 1

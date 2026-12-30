@@ -1,0 +1,306 @@
+{
+  "generated_at": "2026-11-29T07:09:58.182245+00:00",
+  "seed": 42,
+  "cohorts": [
+    {
+      "cohort": "Synthetic Social (YouTube/Reddit/X/IG)",
+      "is_synthetic": true,
+      "warning": "\u26a0\ufe0f WARNING: Metrics in this section were evaluated on synthetic data. Real-world performance may differ due to distribution shift.",
+      "total": 2500,
+      "metrics": {
+        "accuracy": 0.7816,
+        "macro_f1": 0.7666737648977141,
+        "weighted_f1": 0.7910693715872271,
+        "roc_auc": 0.8472391203436489,
+        "pr_auc": 0.6826215069756622,
+        "per_class": {
+          "HUMAN": {
+            "precision": 0.9985163204747775,
+            "recall": 1.0,
+            "f1": 0.9992576095025985,
+            "support": 673
+          },
+          "AI_GENERATED": {
+            "precision": 1.0,
+            "recall": 0.7830832196452933,
+            "f1": 0.8783473603672532,
+            "support": 733
+          },
+          "SUSPICIOUS": {
+            "precision": 0.6611694152923538,
+            "recall": 0.7337770382695508,
+            "f1": 0.6955835962145112,
+            "support": 601
+          },
+          "BOT_NETWORK": {
+            "precision": 0.4547008547008547,
+            "recall": 0.539553752535497,
+            "f1": 0.49350649350649356,
+            "support": 493
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "HUMAN",
+            "AI_GENERATED",
+            "SUSPICIOUS",
+            "BOT_NETWORK"
+          ],
+          "matrix": [
+            [
+              673,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              574,
+              0,
+              159
+            ],
+            [
+              0,
+              0,
+              441,
+              160
+            ],
+            [
+              1,
+              0,
+              226,
+              266
+            ]
+          ]
+        },
+        "latency_total_s": 41.021773899905384,
+        "throughput_ips": 60.9
+      }
+    },
+    {
+      "cohort": "Synthetic Reviews (LLM & Review Farms)",
+      "is_synthetic": true,
+      "warning": "\u26a0\ufe0f WARNING: Metrics in this section were evaluated on synthetic data. Real-world performance may differ due to distribution shift.",
+      "total": 2000,
+      "metrics": {
+        "accuracy": 0.57,
+        "macro_f1": 0.25536553449988536,
+        "weighted_f1": 0.5109975118438145,
+        "roc_auc": NaN,
+        "pr_auc": 0.30117367367367365,
+        "per_class": {
+          "HUMAN": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "AI_GENERATED": {
+            "precision": 1.0,
+            "recall": 0.13913913913913914,
+            "f1": 0.24428822495606325,
+            "support": 999
+          },
+          "SUSPICIOUS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "BOT_NETWORK": {
+            "precision": 0.6355555555555555,
+            "recall": 1.0,
+            "f1": 0.7771739130434783,
+            "support": 1001
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "HUMAN",
+            "AI_GENERATED",
+            "SUSPICIOUS",
+            "BOT_NETWORK"
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              147,
+              139,
+              139,
+              574
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1001
+            ]
+          ]
+        },
+        "latency_total_s": 39.436597699765116,
+        "throughput_ips": 50.7
+      }
+    },
+    {
+      "cohort": "Public Real Reviews (Amazon/Flipkart/Kaggle)",
+      "is_synthetic": false,
+      "warning": null,
+      "total": 2000,
+      "metrics": {
+        "accuracy": 0.438,
+        "macro_f1": 0.15229485396383868,
+        "weighted_f1": 0.6091794158553547,
+        "roc_auc": 0.5,
+        "pr_auc": 0.5,
+        "per_class": {
+          "HUMAN": {
+            "precision": 1.0,
+            "recall": 0.438,
+            "f1": 0.6091794158553547,
+            "support": 2000
+          },
+          "AI_GENERATED": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "SUSPICIOUS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "BOT_NETWORK": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "HUMAN",
+            "AI_GENERATED",
+            "SUSPICIOUS",
+            "BOT_NETWORK"
+          ],
+          "matrix": [
+            [
+              876,
+              0,
+              0,
+              1124
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "latency_total_s": 28.624516900163144,
+        "throughput_ips": 69.9
+      }
+    },
+    {
+      "cohort": "Ajio Real Eval (200 Held-out Reviews)",
+      "is_synthetic": false,
+      "warning": null,
+      "total": 200,
+      "metrics": {
+        "accuracy": 0.065,
+        "macro_f1": 0.030516431924882632,
+        "weighted_f1": 0.007934272300469485,
+        "roc_auc": 0.5,
+        "pr_auc": 0.25,
+        "per_class": {
+          "HUMAN": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 135
+          },
+          "AI_GENERATED": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 26
+          },
+          "SUSPICIOUS": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 26
+          },
+          "BOT_NETWORK": {
+            "precision": 0.065,
+            "recall": 1.0,
+            "f1": 0.12206572769953053,
+            "support": 13
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "HUMAN",
+            "AI_GENERATED",
+            "SUSPICIOUS",
+            "BOT_NETWORK"
+          ],
+          "matrix": [
+            [
+              0,
+              0,
+              0,
+              135
+            ],
+            [
+              0,
+              0,
+              0,
+              26
+            ],
+            [
+              0,
+              0,
+              0,
+              26
+            ],
+            [
+              0,
+              0,
+              0,
+              13
+            ]
+          ]
+        },
+        "latency_total_s": 10.321687600109726,
+        "throughput_ips": 19.4
+      }
+    }
+  ]
+}

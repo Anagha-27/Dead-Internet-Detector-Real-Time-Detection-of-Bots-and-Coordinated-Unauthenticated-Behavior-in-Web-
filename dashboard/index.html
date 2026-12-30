@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dead Internet Detector — Intelligence Dashboard</title>
+    <!-- Google Fonts & Chart.js CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --card-bg: #1e293b;
+            --card-hover: #24344d;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-cyan: #06b6d4;
+            --color-human: #10b981;
+            --color-ai: #3b82f6;
+            --color-suspicious: #f59e0b;
+            --color-bot: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .title-area h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .title-area p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            border: 1px solid var(--card-border);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--color-human);
+            box-shadow: 0 0 8px var(--color-human);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.75rem;
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-main);
+            background-color: var(--card-bg);
+        }
+
+        .nav-tab.active {
+            color: #fff;
+            background-color: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            background-color: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--card-border);
+            margin-bottom: 1.5rem;
+        }
+
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        select, button {
+            font-family: inherit;
+            font-size: 0.875rem;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 0.5rem 0.875rem;
+            border-radius: 0.375rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        select:hover, button:hover {
+            border-color: var(--accent-blue);
+        }
+
+        button.btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        button.btn-primary:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        button.btn-success {
+            background-color: #059669;
+            border-color: #059669;
+            color: #fff;
+        }
+        button.btn-success:hover { background-color: #047857; }
+
+        button.btn-warning {
+            background-color: #d97706;
+            border-color: #d97706;
+            color: #fff;
+            font-weight: 500;
+        }
+        button.btn-warning:hover { background-color: #b45309; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background-color: var(--accent-blue);
+        }
+        .stat-card.human::before { background-color: var(--color-human); }
+        .stat-card.ai::before { background-color: var(--color-ai); }
+        .stat-card.suspicious::before { background-color: var(--color-suspicious); }
+        .stat-card.bot::before { background-color: var(--color-bot); }
+
+        .stat-card .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-card .value {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+        }
+
+        .chart-card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 260px;
+            width: 100%;
+        }
+
+        .full-width-chart {
+            grid-column: 1 / -1;
+        }
+
+        .clusters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .cluster-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .cluster-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-cyan);
+            background-color: var(--card-hover);
+        }
+
+        .cluster-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cluster-pill {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--color-bot);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .cluster-sample {
+            font-size: 0.825rem;
+            color: var(--text-muted);
+            background: var(--bg-dark);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            border-left: 3px solid var(--color-bot);
+            font-style: italic;
+        }
+
+        .cluster-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .connections-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        .connections-table th, .connections-table td {
+            padding: 0.875rem 1rem;
+            text-align: left;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .connections-table th {
+            background-color: #162032;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .platform-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--card-border);
+            margin-right: 0.25rem;
+        }
+
+        .feedback-action-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            margin-right: 0.25rem;
+        }
+        .btn-thumb-up:hover { background-color: #065f46; color: #fff; }
+        .btn-thumb-down:hover { background-color: #991b1b; color: #fff; }
+
+        .cluster-items-drawer {
+            display: none;
+            margin-top: 0.75rem;
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 0.75rem;
+            border: 1px solid #334155;
+            font-size: 0.8rem;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .cluster-items-drawer.open {
+            display: block;
+        }
+        .campaign-items-drawer.open {
+            display: table-row !important;
+        }
+        .item-subrow {
+            padding: 6px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+        .item-subrow:last-child {
+            border-bottom: none;
+        }
+        .conn-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--card-border);
+            padding-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="title-area">
+            <h1>Dead Internet Detector</h1>
+            <p>Real-Time Bot Network & AI Synthetic Coordination Intelligence (3-Stage Weighted Engine)</p>
+        </div>
+        <div class="header-actions">
+            <label style="font-size:0.8rem;color:var(--text-muted);display:flex;align-items:center;gap:0.4rem;">
+                <input type="checkbox" id="autoRefreshToggle" checked> Auto-refresh (10s)
+            </label>
+            <div class="status-badge">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">Overview & Trends</button>
+        <button class="nav-tab" data-tab="clusters" onclick="switchTab('clusters')">Cluster Explorer</button>
+        <button class="nav-tab" data-tab="crossplatform" onclick="switchTab('crossplatform')">Cross-Platform Links</button>
+        <button class="nav-tab" data-tab="evidence" onclick="switchTab('evidence')">Evidence & Feedback</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <main id="tab-overview" class="tab-content active">
+        <div class="controls-bar">
+            <div class="controls-group">
+                <select id="platformFilter" onchange="onPlatformFilterChange()">
+                    <option value="all">All Platforms</option>
+                    <option value="reddit">Reddit</option>
+                    <option value="twitter">X / Twitter</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="flipkart">Flipkart</option>
+                    <option value="ajio">Ajio</option>
+                </select>
+                <select id="labelFilter" onchange="applyFilters()">
+                    <option value="all">All Classifications</option>
+                    <option value="HUMAN">Human</option>
+                    <option value="AI_GENERATED">AI Generated</option>
+                    <option value="SUSPICIOUS">Suspicious</option>
+                    <option value="BOT_NETWORK">Bot Network</option>
+                </select>
+                <select id="scopeFilter" onchange="applyFilters()">
+                    <option value="all">Scope: All History</option>
+                    <option value="current">Scope: Current Video / Page</option>
+                    <option value="session">Scope: Recent Session (1h)</option>
+                </select>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button class="btn-warning" id="collectRealtimeBtn" onclick="collectRealtimeCrypto()">⚡ Collect Live Crypto/Trading</button>
+                <button class="btn-primary" onclick="fetchDashboardData()">Refresh Data</button>
+                <button class="btn-secondary" style="background:#475569;color:#f8fafc;" onclick="clearAllData()">🗑 Clear Stored Data</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="label">Total Analyzed</span>
+                <span class="value" id="statTotal">0</span>
+            </div>
+            <div class="stat-card human">
+                <span class="label">Human Verified</span>
+                <span class="value" id="statHuman">0</span>
+            </div>
+            <div class="stat-card ai">
+                <span class="label">AI Generated</span>
+                <span class="value" id="statAI">0</span>
+            </div>
+            <div class="stat-card suspicious">
+                <span class="label">Suspicious Entities</span>
+                <span class="value" id="statSuspicious">0</span>
+            </div>
+            <div class="stat-card bot">
+                <span class="label">Bot Networks</span>
+                <span class="value" id="statBot">0</span>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h2>Classification Breakdown (Per Label)</h2>
+                <div class="chart-container">
+                    <canvas id="labelChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h2>Detections by Platform</h2>
+                <div class="chart-container">
+                    <canvas id="platformChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card full-width-chart">
+                <h2>Detection Volume & Activity Trend</h2>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Detected Comments & Content Stream directly on Overview Tab -->
+        <div class="chart-card" style="margin-top:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <div>
+                    <h2>Live Analyzed Comments & Activity Stream</h2>
+                    <p style="font-size:0.8rem;color:var(--text-muted);" id="streamMetaInfo">Real-time detection results for visited pages, profiles, and live crypto/trading feeds.</p>
+                </div>
+                <span id="streamCountBadge" style="font-size:0.75rem;padding:0.25rem 0.6rem;background:#1e293b;border:1px solid #334155;border-radius:9999px;color:var(--accent-blue);">0 items</span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="connections-table" style="margin-top:0;">
+                    <thead>
+                        <tr>
+                            <th>User / Handle</th>
+                            <th>Platform</th>
+                            <th>Classification</th>
+                            <th>Confidence</th>
+                            <th>Comment / Text Snippet</th>
+                            <th>Visited Post</th>
+                            <th>Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody id="overviewStreamBody">
+                        <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">Scanning detection stream...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- TAB 2: CLUSTER EXPLORER -->
+    <section id="tab-clusters" class="tab-content">
+        <div class="controls-bar">
+            <div>
+                <h2>HDBSCAN Network Clusters</h2>
+                <p style="font-size:0.8rem;color:var(--text-muted);">Coordinated comment networks identified via SBERT dense semantic proximity and temporal synchronization.</p>
+            </div>
+            <button class="btn-primary" onclick="loadClusters()">Reload Clusters</button>
+        </div>
+        <div id="clustersContainer" class="clusters-grid">
+            <p style="color:var(--text-muted);">Loading clusters...</p>
+        </div>
+    </section>
+
+    <!-- TAB 3: CROSS-PLATFORM LINKS -->
+    <section id="tab-crossplatform" class="tab-content">
+        <div class="controls-bar">
+            <div>
+                <h2>Cross-Platform Campaign Detection</h2>
+                <p style="font-size:0.8rem;color:var(--text-muted);">Accounts operating simultaneously across Reddit, X, YouTube, or Instagram sharing synchronized patterns.</p>
+            </div>
+            <button class="btn-primary" onclick="loadCrossPlatform()">Scan Connections</button>
+        </div>
+        <table class="connections-table">
+            <thead>
+                <tr>
+                    <th>Entity / Campaign</th>
+                    <th>Platforms</th>
+                    <th>Connection Type</th>
+                    <th>Volume</th>
+                    <th>Coordinated Sample Text</th>
+                    <th>Avg Confidence</th>
+                    <th>Evidence</th>
+                </tr>
+            </thead>
+            <tbody id="crossPlatformBody">
+                <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Loading cross-platform entities...</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- TAB 4: EVIDENCE & FEEDBACK -->
+    <section id="tab-evidence" class="tab-content">
+        <div class="controls-bar">
+            <div>
+                <h2>Audit Evidence Export & Model Feedback</h2>
+                <p style="font-size:0.8rem;color:var(--text-muted);">Export forensic detection logs or submit true/false positive feedback to improve scoring models.</p>
+            </div>
+            <button class="btn-success" onclick="downloadEvidenceZip()">⬇ Export Evidence (JSON)</button>
+        </div>
+
+        <div class="chart-card" style="margin-top:1rem;">
+            <h2>Recent Analyzed Items (Submit Model Feedback)</h2>
+            <table class="connections-table" style="margin-top:0.5rem;">
+                <thead>
+                    <tr>
+                        <th>ID / Handle</th>
+                        <th>Platform</th>
+                        <th>Class Label</th>
+                        <th>Confidence</th>
+                        <th>Comment Snippet</th>
+                        <th>Model Feedback</th>
+                    </tr>
+                </thead>
+                <tbody id="recentItemsBody">
+                    <tr><td colspan="6" style="text-align:center;color:var(--text-muted);">Loading detection records...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <p>Dead Internet Detector &copy; 2026 | Multi-Stage Weighted Engine: 0.20 Stage 1 (Profile) + 0.50 Stage 2 (Text Structure & Binoculars) + 0.30 Stage 3 (SBERT + HDBSCAN)</p>
+    </footer>
+
+    <script>
+        const API_BASE = (location.protocol === 'file:' || !location.hostname)
+            ? 'http://127.0.0.1:8000/api/v1'
+            : '/api/v1';
+        let rawData = null;
+        let allDetectionResults = [];
+        let labelChart = null;
+        let platformChart = null;
+        let trendChart = null;
+        let refreshInterval = null;
+        let currentTargetUrl = null;
+
+        async function fetchWithTimeout(url, opts = {}, timeoutMs = 15000) {
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { ...opts, signal: controller.signal });
+                clearTimeout(id);
+                return res;
+            } catch (e) {
+                clearTimeout(id);
+                throw e;
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            const btn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`) || 
+                        Array.from(document.querySelectorAll('.nav-tab')).find(b => b.getAttribute('onclick')?.includes(tabId));
+            if (btn) btn.classList.add('active');
+
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.add('active');
+
+            if (tabId === 'clusters') loadClusters();
+            if (tabId === 'crossplatform') loadCrossPlatform();
+            if (tabId === 'evidence') loadRecentItems();
+        }
+
+        async function collectRealtimeCrypto() {
+            const btn = document.getElementById('collectRealtimeBtn');
+            const origText = btn ? btn.innerText : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = '⟳ Collecting Live Crypto/Trading...';
+            }
+            try {
+                const res = await fetchWithTimeout(`${API_BASE}/collect/realtime`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ limit_per_tag: 8, include_rss: true })
+                }, 45000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                await fetchDashboardData();
+                saveCacheData();
+                if (btn) btn.innerText = `✓ Collected ${data.collected || 0} (${data.flagged_count || 0} flagged)`;
+                setTimeout(() => { if (btn) { btn.innerText = origText; btn.disabled = false; } }, 3500);
+            } catch (err) {
+                alert('Real-time collection error: ' + err.message);
+                if (btn) { btn.innerText = origText; btn.disabled = false; }
+            }
+        }
+
+        async function fetchDashboardData() {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            statusDot.style.backgroundColor = '#f59e0b';
+            statusText.innerText = 'Checking backend status...';
+            try {
+                let healthData = { status: 'ok', models_ready: false };
+                try {
+                    const healthRes = await fetchWithTimeout(`${API_BASE}/health`, {}, 5000);
+                    if (healthRes.ok) {
+                        healthData = await healthRes.json();
+                    }
+                } catch (_) {}
+
+                const [statsRes, evidenceRes] = await Promise.all([
+                    fetchWithTimeout(`${API_BASE}/stats`, {}, 15000),
+                    fetchWithTimeout(`${API_BASE}/export/evidence`, {}, 20000)
+                ]);
+                if (!statsRes.ok) throw new Error(`Stats HTTP ${statsRes.status}`);
+                rawData = await statsRes.json();
+                
+                if (evidenceRes.ok) {
+                    const evData = await evidenceRes.json();
+                    allDetectionResults = evData.detection_results || [];
+                }
+
+                if (healthData.models_ready) {
+                    statusDot.style.backgroundColor = '#10b981';
+                    statusText.innerText = `Backend: Online (Models Ready) — ${allDetectionResults.length.toLocaleString()} records`;
+                } else {
+                    statusDot.style.backgroundColor = '#f59e0b';
+                    statusText.innerText = `Backend: Online (Loading Models...) — ${allDetectionResults.length.toLocaleString()} records`;
+                }
+                applyFilters();
+            } catch (err) {
+                console.error("Failed to fetch stats:", err);
+                statusDot.style.backgroundColor = '#ef4444';
+                statusText.innerText = err.name === 'AbortError'
+                    ? 'Backend timeout — start backend with start_service.bat'
+                    : `Backend: Offline (${err.message})`;
+            }
+        }
+
+        function initQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            const platform = params.get('platform');
+            const scope = params.get('scope');
+            const targetUrl = params.get('url');
+
+            if (platform && ['reddit', 'twitter', 'youtube', 'instagram', 'flipkart', 'ajio'].includes(platform.toLowerCase())) {
+                const el = document.getElementById('platformFilter');
+                if (el) el.value = platform.toLowerCase();
+            }
+            if (targetUrl) {
+                currentTargetUrl = decodeURIComponent(targetUrl);
+                const scopeEl = document.getElementById('scopeFilter');
+                if (scopeEl && (!scope || scope === 'current')) {
+                    scopeEl.value = 'current';
+                }
+            } else if (scope) {
+                const scopeEl = document.getElementById('scopeFilter');
+                if (scopeEl && ['all', 'current', 'session'].includes(scope.toLowerCase())) {
+                    scopeEl.value = scope.toLowerCase();
+                }
+            }
+        }
+
+        function normaliseUrl(raw) {
+            if (!raw) return '';
+            try {
+                const u = new URL(raw);
+                u.hash = '';
+                if ((u.hostname === 'www.youtube.com' || u.hostname === 'youtube.com') &&
+                    u.pathname === '/watch' && u.searchParams.has('v')) {
+                    const v = u.searchParams.get('v');
+                    return `${u.origin}/watch?v=${v}`.toLowerCase();
+                }
+                return u.toString().toLowerCase();
+            } catch (_) {
+                return raw.split('#')[0].toLowerCase();
+            }
+        }
+
+        function onPlatformFilterChange() {
+            const platformFilter = (document.getElementById('platformFilter')?.value || 'all').toLowerCase();
+            if (platformFilter === 'all') {
+                const scopeEl = document.getElementById('scopeFilter');
+                if (scopeEl && scopeEl.value === 'current') {
+                    scopeEl.value = 'all';
+                }
+            }
+            applyFilters();
+        }
+
+        let currentDisplayLimit = 250;
+
+        function showAllFilteredRecords() {
+            currentDisplayLimit = 10000;
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const platformFilter = (document.getElementById('platformFilter')?.value || 'all').toLowerCase();
+            const labelFilter = (document.getElementById('labelFilter')?.value || 'all').toLowerCase();
+            const scopeFilter = (document.getElementById('scopeFilter')?.value || 'all').toLowerCase();
+
+            let filtered = allDetectionResults;
+
+            if (platformFilter !== 'all') {
+                filtered = filtered.filter(item => {
+                    const p = (item.platform || '').toLowerCase();
+                    if (platformFilter === 'twitter') return p === 'twitter' || p === 'x';
+                    return p === platformFilter;
+                });
+            }
+
+            if (labelFilter !== 'all') {
+                filtered = filtered.filter(item => (item.label || '').toLowerCase() === labelFilter);
+            }
+
+            const metaInfoEl = document.getElementById('streamMetaInfo');
+            if (scopeFilter === 'current' && currentTargetUrl) {
+                const normTarget = normaliseUrl(currentTargetUrl);
+                const pageFiltered = filtered.filter(item => {
+                    if (!item.post_url) return false;
+                    const normItem = normaliseUrl(item.post_url);
+                    return normItem === normTarget || normItem.includes(normTarget) || normTarget.includes(normItem);
+                });
+
+                if (pageFiltered.length > 0) {
+                    filtered = pageFiltered;
+                    if (metaInfoEl) metaInfoEl.innerText = `Filtered to current page (${pageFiltered.length} items matching active URL).`;
+                } else {
+                    if (metaInfoEl) metaInfoEl.innerText = `Showing all ${platformFilter !== 'all' ? platformFilter.toUpperCase() : 'visited'} detections (${filtered.length} items recorded across session).`;
+                }
+            } else if (scopeFilter === 'session') {
+                const oneHourAgo = Date.now() - 3600 * 1000;
+                filtered = filtered.filter(item => {
+                    if (!item.timestamp) return true;
+                    const ts = new Date(item.timestamp).getTime();
+                    return !isNaN(ts) && ts >= oneHourAgo;
+                });
+                if (metaInfoEl) metaInfoEl.innerText = `Showing recent 1-hour session activity (${filtered.length} items).`;
+            } else {
+                if (metaInfoEl) metaInfoEl.innerText = `Showing all detection history across ${platformFilter === 'all' ? 'all platforms' : platformFilter.toUpperCase()} (${filtered.length} items).`;
+            }
+
+            const seenKeys = new Set();
+            const dedupedFiltered = [];
+            for (const item of filtered) {
+                const key = item.item_id || `${item.platform}|${item.post_url}|${item.username}|${item.text}`;
+                if (!seenKeys.has(key)) {
+                    seenKeys.add(key);
+                    dedupedFiltered.push(item);
+                }
+            }
+            filtered = dedupedFiltered.sort((a, b) => {
+                const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+                const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+                return (isNaN(tb) ? 0 : tb) - (isNaN(ta) ? 0 : ta);
+            });
+
+            const total = filtered.length;
+            const labelCounts = {
+                'HUMAN': filtered.filter(i => (i.label || '').toUpperCase() === 'HUMAN').length,
+                'AI_GENERATED': filtered.filter(i => (i.label || '').toUpperCase() === 'AI_GENERATED').length,
+                'SUSPICIOUS': filtered.filter(i => (i.label || '').toUpperCase() === 'SUSPICIOUS').length,
+                'BOT_NETWORK': filtered.filter(i => (i.label || '').toUpperCase() === 'BOT_NETWORK').length
+            };
+
+            const platformCounts = {};
+            filtered.forEach(i => {
+                const p = (i.platform || 'other').toLowerCase();
+                platformCounts[p] = (platformCounts[p] || 0) + 1;
+            });
+
+            document.getElementById('statTotal').innerText = total.toLocaleString();
+            document.getElementById('statHuman').innerText = labelCounts['HUMAN'].toLocaleString();
+            document.getElementById('statAI').innerText = labelCounts['AI_GENERATED'].toLocaleString();
+            document.getElementById('statSuspicious').innerText = labelCounts['SUSPICIOUS'].toLocaleString();
+            document.getElementById('statBot').innerText = labelCounts['BOT_NETWORK'].toLocaleString();
+
+            const badgeEl = document.getElementById('streamCountBadge');
+            if (badgeEl) badgeEl.innerText = `${total} items`;
+
+            renderLabelChart(labelCounts);
+            renderPlatformChart(platformCounts);
+            renderTrendChart(filtered);
+            renderOverviewStreamTable(filtered);
+            renderEvidenceTable(filtered);
+        }
+
+        function renderLabelChart(labelCounts) {
+            const ctx = document.getElementById('labelChart').getContext('2d');
+            const labels = ['HUMAN', 'AI_GENERATED', 'SUSPICIOUS', 'BOT_NETWORK'];
+            const dataValues = labels.map(l => labelCounts[l] || 0);
+            const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
+
+            if (labelChart) labelChart.destroy();
+            labelChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#1e293b'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#f8fafc', font: { family: 'Inter', size: 12 } } }
+                    }
+                }
+            });
+        }
+
+        function renderPlatformChart(platformCounts) {
+            const ctx = document.getElementById('platformChart').getContext('2d');
+            const platforms = Object.keys(platformCounts).length > 0 ? Object.keys(platformCounts) : ['reddit', 'twitter', 'youtube', 'instagram'];
+            const dataValues = platforms.map(p => platformCounts[p] || 0);
+
+            if (platformChart) platformChart.destroy();
+            platformChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: platforms.map(p => p.toUpperCase()),
+                    datasets: [{
+                        label: 'Detections',
+                        data: dataValues,
+                        backgroundColor: '#38bdf8',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: '#334155' }, beginAtZero: true }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderTrendChart(items = []) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            const now = Date.now();
+            const DAYS = 7;
+            const BUCKET_H = 12;
+            const numBuckets = (DAYS * 24) / BUCKET_H;
+            const buckets = new Array(numBuckets).fill(0);
+
+            if (items && items.length > 0) {
+                items.forEach(item => {
+                    const ts = item.timestamp ? new Date(item.timestamp).getTime() : null;
+                    if (ts && !isNaN(ts)) {
+                        const diffH = (now - ts) / 3600000;
+                        if (diffH >= 0 && diffH <= DAYS * 24) {
+                            const idx = numBuckets - 1 - Math.min(numBuckets - 1, Math.floor(diffH / BUCKET_H));
+                            buckets[idx]++;
+                        }
+                    }
+                });
+            }
+
+            const timeLabels = Array.from({length: numBuckets}, (_, i) => {
+                const hoursAgo = (numBuckets - 1 - i) * BUCKET_H;
+                if (hoursAgo === 0) return 'Now';
+                if (hoursAgo % 24 === 0) return `-${hoursAgo / 24}d`;
+                return `-${hoursAgo}h`;
+            });
+
+            if (trendChart) trendChart.destroy();
+            trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: timeLabels,
+                    datasets: [{
+                        label: 'Detections per 12h',
+                        data: buckets,
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.15)',
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: '#06b6d4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', maxRotation: 45 }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', stepSize: 1, precision: 0 }, grid: { color: '#334155' }, beginAtZero: true }
+                    },
+                    plugins: { legend: { labels: { color: '#f8fafc' } } }
+                }
+            });
+        }
+
+        let cachedClusters = [];
+        let cachedCrossPlatform = [];
+
+        function toggleClusterItems(clusterId) {
+            const el = document.getElementById(`cluster-drawer-${clusterId}`);
+            if (!el) return;
+            const isOpen = el.classList.contains('open');
+            document.querySelectorAll('.cluster-items-drawer').forEach(d => d.classList.remove('open'));
+            if (!isOpen) el.classList.add('open');
+        }
+
+        function toggleCampaignItems(campIdx) {
+            const el = document.getElementById(`campaign-drawer-${campIdx}`);
+            if (!el) return;
+            const isOpen = el.classList.contains('open');
+            document.querySelectorAll('.campaign-items-drawer').forEach(d => {
+                d.classList.remove('open');
+                d.style.display = 'none';
+            });
+            if (!isOpen) {
+                el.classList.add('open');
+                el.style.display = 'table-row';
+            }
+        }
+
+        async function loadClusters() {
+            const container = document.getElementById('clustersContainer');
+            container.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text-muted);"><span style="font-size:1.5rem;">⟳</span> Loading cluster analysis...</div>`;
+            try {
+                const res = await fetchWithTimeout(`${API_BASE}/clusters`, {}, 20000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const clusters = await res.json();
+                cachedClusters = (Array.isArray(clusters) ? clusters : []).filter(
+                    c => (c.dominant_label || '').toUpperCase() !== 'HUMAN'
+                );
+                if (cachedClusters.length === 0) {
+                    container.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:2rem;">No coordinated bot clusters detected yet. Coordinated networks with similar spam text across multiple accounts will appear here automatically once enough non-human content is analyzed.</p>`;
+                    return;
+                }
+                container.innerHTML = cachedClusters.map(c => {
+                    const platforms = Array.isArray(c.platforms) ? c.platforms : [];
+                    const accounts = Array.isArray(c.accounts) ? c.accounts : [];
+                    const items = (Array.isArray(c.items) ? c.items : []).filter(
+                        it => (it.label || '').toUpperCase() !== 'HUMAN'
+                    );
+                    const label = (c.dominant_label || 'SUSPICIOUS').toUpperCase();
+                    const labelColor = label === 'BOT_NETWORK' ? '#ef4444' : (label === 'AI_GENERATED' ? '#3b82f6' : (label === 'SUSPICIOUS' ? '#f59e0b' : '#10b981'));
+                    const sampleText = (c.sample_text || '').replace(/"/g, '&quot;');
+                    
+                    const itemsHtml = items.length > 0 ? items.map(it => `
+                        <div class="item-subrow">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+                                <span style="font-weight:600;color:var(--accent-blue);">${it.username ? '@' + it.username.replace(/^@/, '') : (it.item_id || 'Post')}</span>
+                                <span class="platform-badge" style="font-size:0.7rem;">${(it.platform || 'web').toUpperCase()}</span>
+                            </div>
+                            <div style="color:var(--text-muted);font-size:0.75rem;">${(it.text || '').replace(/"/g, '&quot;')}</div>
+                            ${it.post_url ? `<div style="margin-top:2px;"><a href="${it.post_url}" target="_blank" style="color:var(--accent-cyan);font-size:0.7rem;text-decoration:none;">↗ Open Link</a></div>` : ''}
+                        </div>
+                    `).join('') : '<p style="color:var(--text-muted);font-size:0.75rem;">No member previews available.</p>';
+
+                    return `
+                    <div class="cluster-card" style="cursor:default;">
+                        <div class="cluster-header">
+                            <div>
+                                <span style="font-weight:700;font-size:1rem;">${c.name || `Cluster #${c.cluster_id}`}</span>
+                                <div style="font-size:0.7rem;color:${labelColor};font-weight:700;margin-top:2px;">${label.replace(/_/g, ' ')}</div>
+                            </div>
+                            <span class="cluster-pill">${c.size || items.length} Nodes</span>
+                        </div>
+                        <div class="cluster-meta">
+                            <span>Platforms: ${platforms.length > 0 ? platforms.map(p => `<span class="platform-badge">${p.toUpperCase()}</span>`).join('') : '<span class="platform-badge">GENERAL</span>'}</span>
+                        </div>
+                        <div class="cluster-sample">"${sampleText}"</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                            <span style="font-size:0.75rem;color:var(--accent-blue);">
+                                ${accounts.length > 0 ? `${accounts.length} Accounts: ${accounts.slice(0, 3).join(', ')}${accounts.length > 3 ? '…' : ''}` : `${items.length} Tracked Posts`}
+                            </span>
+                            <button class="btn-secondary" style="font-size:0.75rem;padding:3px 8px;background:#334155;color:#f8fafc;" onclick="toggleClusterItems(${c.cluster_id})">
+                                📂 ${items.length || c.size} Posts
+                            </button>
+                        </div>
+                        <div id="cluster-drawer-${c.cluster_id}" class="cluster-items-drawer">
+                            <div style="font-weight:700;font-size:0.75rem;margin-bottom:6px;color:var(--accent-cyan);">Cluster Member Items:</div>
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `}).join('');
+            } catch (e) {
+                container.innerHTML = `<div style="text-align:center;padding:2rem;"><span style="color:var(--color-bot);font-size:1.2rem;">⚠</span><br><span style="color:var(--color-bot);">Failed to load cluster data: ${e.message}</span><br><span style="color:var(--text-muted);font-size:0.8rem;">Make sure the backend is running at http://127.0.0.1:8000</span></div>`;
+            }
+        }
+
+        async function loadCrossPlatform() {
+            const body = document.getElementById('crossPlatformBody');
+            body.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">⟳ Scanning for cross-platform connections...</td></tr>`;
+            try {
+                const res = await fetchWithTimeout(`${API_BASE}/cross_platform_links`, {}, 20000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const links = await res.json();
+                cachedCrossPlatform = Array.isArray(links) ? links : [];
+                if (cachedCrossPlatform.length === 0) {
+                    body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No multi-platform campaigns detected yet. Accounts operating with the same handle or synchronized text across 2+ platforms will appear here.</td></tr>`;
+                    return;
+                }
+                body.innerHTML = cachedCrossPlatform.map((l, idx) => {
+                    const platforms = Array.isArray(l.platforms) ? l.platforms : [];
+                    const items = Array.isArray(l.items) ? l.items : [];
+                    const connType = l.connection_type || 'Coordinated Campaign';
+                    const sampleText = (l.sample_text || '').replace(/"/g, '&quot;');
+                    const confPct = Math.round((l.confidence_avg || 0.90) * 100);
+
+                    const itemsHtml = items.length > 0 ? items.map(it => `
+                        <div class="item-subrow">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+                                <span style="font-weight:600;color:var(--accent-blue);">${it.username ? (it.username.startsWith('@') ? it.username : '@' + it.username) : 'Account'}</span>
+                                <span class="platform-badge" style="font-size:0.7rem;">${(it.platform || 'web').toUpperCase()}</span>
+                            </div>
+                            <div style="color:var(--text-muted);font-size:0.75rem;">${(it.text || '').replace(/"/g, '&quot;')}</div>
+                            ${it.post_url ? `<div style="margin-top:2px;"><a href="${it.post_url}" target="_blank" style="color:var(--accent-cyan);font-size:0.7rem;text-decoration:none;">↗ Open Post</a></div>` : ''}
+                        </div>
+                    `).join('') : '<p style="color:var(--text-muted);font-size:0.75rem;">No member previews available.</p>';
+
+                    return `
+                    <tr>
+                        <td style="font-weight:700;color:var(--accent-blue);">${l.username}</td>
+                        <td>${platforms.map(p => `<span class="platform-badge">${p.toUpperCase()}</span>`).join('')}</td>
+                        <td><span class="conn-pill">${connType}</span></td>
+                        <td style="font-weight:600;">${l.post_count || items.length} posts</td>
+                        <td style="font-style:italic;color:var(--text-muted);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${sampleText}">&ldquo;${sampleText}&rdquo;</td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <div style="flex:1;background:#334155;height:6px;border-radius:3px;overflow:hidden;min-width:40px;">
+                                    <div style="width:${confPct}%;background:${confPct >= 90 ? '#ef4444' : '#f59e0b'};height:100%;"></div>
+                                </div>
+                                <span style="color:${confPct >= 90 ? '#ef4444' : '#f59e0b'};font-weight:700;font-size:0.8rem;">${confPct}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn-secondary" style="font-size:0.75rem;padding:3px 8px;background:#334155;color:#f8fafc;" onclick="toggleCampaignItems(${idx})">
+                                🔍 Evidence
+                            </button>
+                        </td>
+                    </tr>
+                    <tr id="campaign-drawer-${idx}" class="campaign-items-drawer" style="display:none;">
+                        <td colspan="7" style="background:#0f172a;padding:0.75rem 1rem;border-left:3px solid var(--accent-cyan);">
+                            <div style="font-weight:700;font-size:0.8rem;margin-bottom:6px;color:var(--accent-cyan);">Cross-Platform Coordinated Evidence:</div>
+                            ${itemsHtml}
+                        </td>
+                    </tr>
+                `}).join('');
+            } catch (e) {
+                body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--color-bot);padding:1rem;">⚠ Error loading connections: ${e.message}<br><span style="color:var(--text-muted);font-size:0.8rem;">Backend must be running at http://127.0.0.1:8000</span></td></tr>`;
+            }
+        }
+
+        async function downloadEvidenceZip() {
+            try {
+                const res = await fetch(`${API_BASE}/export/evidence`);
+                const data = await res.json();
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `dead_internet_evidence_export_${new Date().toISOString().slice(0,10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } catch (e) {
+                alert('Export failed: ' + e.message);
+            }
+        }
+
+        function renderOverviewStreamTable(items) {
+            const body = document.getElementById('overviewStreamBody');
+            if (!body) return;
+            const sliceItems = items.slice(0, currentDisplayLimit);
+            if (sliceItems.length === 0) {
+                body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No analyzed comments or posts recorded yet for this filter. Visit YouTube, Reddit, X, or click "Collect Live Crypto/Trading" above.</td></tr>`;
+                return;
+            }
+            const moreRow = items.length > sliceItems.length
+                ? `<tr><td colspan="7" style="text-align:center;padding:1rem;"><button class="btn-primary" onclick="showAllFilteredRecords()">Showing ${sliceItems.length} of ${items.length.toLocaleString()} records — Click to Show All</button></td></tr>`
+                : '';
+            body.innerHTML = sliceItems.map(item => {
+                const label = (item.label || 'UNKNOWN').toUpperCase();
+                const isHuman = label === 'HUMAN';
+                const labelColor = label === 'BOT_NETWORK' ? '#ef4444' : (label === 'AI_GENERATED' ? '#3b82f6' : (label === 'SUSPICIOUS' ? '#f59e0b' : '#10b981'));
+                const labelBg = label === 'BOT_NETWORK' ? 'rgba(239, 68, 68, 0.15)' : (label === 'AI_GENERATED' ? 'rgba(59, 130, 246, 0.15)' : (label === 'SUSPICIOUS' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)'));
+                
+                const postLinkHtml = item.post_url
+                    ? `<a href="${item.post_url}" target="_blank" style="color:var(--accent-cyan);text-decoration:none;font-size:0.75rem;">↗ View Post</a>`
+                    : `<span style="color:var(--text-muted);font-size:0.75rem;">—</span>`;
+
+                const feedbackHtml = isHuman
+                    ? `<span style="color:var(--color-human);font-size:0.75rem;font-weight:600;">✓ Verified Human</span>`
+                    : `<button class="feedback-action-btn btn-thumb-up" onclick="sendFeedback('${item.item_id || item.id}', '${item.label}', true, this)">👍 Correct</button>
+                       <button class="feedback-action-btn btn-thumb-down" onclick="sendFeedback('${item.item_id || item.id}', '${item.label}', false, this)">👎 False +</button>`;
+
+                return `
+                    <tr>
+                        <td style="font-weight:600;color:var(--accent-blue);">
+                            ${item.username ? (item.username.startsWith('@') ? item.username : '@' + item.username) : (item.item_id || item.id || 'Anonymous')}
+                        </td>
+                        <td><span class="platform-badge">${(item.platform || 'web').toUpperCase()}</span></td>
+                        <td>
+                            <span style="font-weight:700;font-size:0.75rem;padding:2px 8px;border-radius:12px;background:${labelBg};color:${labelColor};border:1px solid ${labelColor};">
+                                ${label.replace(/_/g, ' ')}
+                            </span>
+                        </td>
+                        <td style="font-size:0.8rem;">
+                            <strong>${Math.round((item.confidence || 0.85) * 100)}%</strong> 
+                            <span style="color:var(--text-muted);font-size:0.7rem;">(Bot: ${Math.round((item.bot_score || 0) * 100)}% | AI: ${Math.round((item.ai_score || 0) * 100)}% | SBERT: ${Math.round((item.similarity_score || 0) * 100)}%)</span>
+                        </td>
+                        <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);font-size:0.8rem;" title="${(item.text || '').replace(/"/g, '&quot;')}">
+                            ${item.text || '—'}
+                        </td>
+                        <td>${postLinkHtml}</td>
+                        <td>${feedbackHtml}</td>
+                    </tr>
+                `;
+            }).join('') + moreRow;
+        }
+
+        function renderEvidenceTable(items) {
+            const body = document.getElementById('recentItemsBody');
+            if (!body) return;
+            const sliceItems = items.slice(0, currentDisplayLimit);
+            if (sliceItems.length === 0) {
+                body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No matching accounts found for the selected filter.</td></tr>`;
+                return;
+            }
+            body.innerHTML = sliceItems.map(item => {
+                const isHuman = (item.label || '').toUpperCase() === 'HUMAN';
+                const feedbackHtml = isHuman
+                    ? `<span style="color:var(--text-muted);font-size:0.75rem;">Verified Human</span>`
+                    : `<button class="feedback-action-btn btn-thumb-up" onclick="sendFeedback('${item.item_id || item.id}', '${item.label}', true, this)">👍 Correct</button>
+                       <button class="feedback-action-btn btn-thumb-down" onclick="sendFeedback('${item.item_id || item.id}', '${item.label}', false, this)">👎 Incorrect</button>`;
+
+                return `
+                    <tr>
+                        <td style="font-weight:600;color:var(--accent-blue);">${item.username ? '@' + item.username : (item.item_id || item.id || 'n/a')}</td>
+                        <td><span class="platform-badge">${(item.platform || 'web').toUpperCase()}</span></td>
+                        <td><span style="font-weight:700;color:${item.label === 'BOT_NETWORK' ? '#ef4444' : (item.label === 'AI_GENERATED' ? '#3b82f6' : (item.label === 'SUSPICIOUS' ? '#f59e0b' : '#10b981'))};">${item.label}</span></td>
+                        <td>${Math.round((item.confidence || 0) * 100)}% (Bot: ${Math.round((item.bot_score || 0) * 100)}% | AI: ${Math.round((item.ai_score || 0) * 100)}% | SBERT: ${Math.round((item.similarity_score || 0) * 100)}%)</td>
+                        <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);" title="${(item.text || '').replace(/"/g, '&quot;')}">${item.text || ''}</td>
+                        <td>${feedbackHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function loadRecentItems() {
+            if (allDetectionResults.length === 0) {
+                await fetchDashboardData();
+            } else {
+                applyFilters();
+            }
+        }
+
+        async function sendFeedback(itemId, label, isCorrect, btnEl) {
+            try {
+                const res = await fetch(`${API_BASE}/feedback`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ item_id: itemId, label: label, is_correct: isCorrect })
+                });
+                if (res.ok) {
+                    btnEl.parentElement.innerHTML = `<span style="color:#10b981;font-size:0.75rem;font-weight:600;">✓ Recorded</span>`;
+                }
+            } catch (e) {
+                console.error("Feedback error:", e);
+            }
+        }
+
+        async function clearAllData() {
+            if (!confirm('Are you sure you want to clear all stored detection records?')) return;
+            try {
+                const res = await fetch(`${API_BASE}/reset`, { method: 'POST' });
+                if (res.ok) {
+                    allDetectionResults = [];
+                    localStorage.removeItem('did_cached_dashboard_data');
+                    await fetchDashboardData();
+                    alert('Detection storage cleared successfully.');
+                }
+            } catch (err) {
+                alert('Failed to clear data: ' + err.message);
+            }
+        }
+
+        function loadCachedData() {
+            try {
+                const cached = localStorage.getItem('did_cached_dashboard_data');
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    allDetectionResults = parsed.results || [];
+                    rawData = parsed.stats || null;
+                    if (allDetectionResults.length > 0) {
+                        applyFilters();
+                    }
+                }
+            } catch (e) {
+                console.warn('Cache load error:', e);
+            }
+        }
+
+        function saveCacheData() {
+            try {
+                localStorage.setItem('did_cached_dashboard_data', JSON.stringify({
+                    results: allDetectionResults,
+                    stats: rawData
+                }));
+            } catch (e) {}
+        }
+
+        const autoRefreshToggle = document.getElementById('autoRefreshToggle');
+        function setupAutoRefresh() {
+            if (refreshInterval) clearInterval(refreshInterval);
+            if (autoRefreshToggle.checked) {
+                refreshInterval = setInterval(fetchDashboardData, 10000);
+            }
+        }
+        autoRefreshToggle.addEventListener('change', setupAutoRefresh);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initQueryParams();
+            loadCachedData();
+            fetchDashboardData().then(() => saveCacheData());
+            setupAutoRefresh();
+        });
+    </script>
+</body>
+</html>

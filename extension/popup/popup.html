@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dead Internet Detector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Dead Internet Detector</h1>
+      </div>
+      <span class="status-badge" id="statusPill">Online</span>
+    </header>
+
+    <main class="popup-body">
+      <div class="card active-platform-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span class="label">Current Platform</span>
+            <span class="value" id="currentPlatform">Detecting...</span>
+          </div>
+          <div id="platformToggleContainer" style="display:none;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:11px; cursor:pointer; font-weight:600; color:#334155;">
+              <span id="platformToggleLabel">Enabled</span>
+              <input type="checkbox" id="platformToggle" checked style="cursor:pointer;">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stats-card">
+        <h2>Page Analysis Summary</h2>
+        <div class="stats-grid">
+          <div class="stat-item human">
+            <span class="stat-count" id="countHuman">0</span>
+            <span class="stat-label">Human</span>
+          </div>
+          <div class="stat-item ai">
+            <span class="stat-count" id="countAI">0</span>
+            <span class="stat-label">AI Gen</span>
+          </div>
+          <div class="stat-item suspicious">
+            <span class="stat-count" id="countSuspicious">0</span>
+            <span class="stat-label">Suspicious</span>
+          </div>
+          <div class="stat-item bot">
+            <span class="stat-count" id="countBot">0</span>
+            <span class="stat-label">Bot Net</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card settings-card">
+        <div class="setting-row">
+          <label for="sensitivitySlider">Detection Sensitivity</label>
+          <span class="sensitivity-val" id="sensitivityVal">50%</span>
+        </div>
+        <input type="range" id="sensitivitySlider" min="0" max="100" value="50">
+      </div>
+    </main>
+
+    <footer class="popup-footer">
+      <button id="btnDashboard" class="btn-primary" style="background:#2563eb;color:#fff;font-weight:600;padding:8px 12px;border:none;border-radius:6px;cursor:pointer;width:100%;margin-bottom:6px;">📊 Open Intelligence Dashboard</button>
+      <button id="btnOptions" class="btn-secondary">Settings & Preferences</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

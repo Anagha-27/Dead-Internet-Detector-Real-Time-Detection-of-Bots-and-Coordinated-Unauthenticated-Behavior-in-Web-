@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dead Internet Detector - Settings & Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+
+  <!-- Step 46: First-run privacy notice banner (hidden by default, shown via JS) -->
+  <div id="privacyBanner" class="privacy-banner" style="display:none;">
+    <div class="privacy-banner-inner">
+      <h2>Welcome to Dead Internet Detector 👋</h2>
+      <p>
+        Before you start, here's what this extension does and doesn't do:
+      </p>
+      <ul>
+        <li><strong>Reads publicly visible</strong> comment text and usernames in your browser — nothing else.</li>
+        <li><strong>Never reads</strong> private messages, passwords, browsing history, or credentials.</li>
+        <li><strong>Sends</strong> comment text to your configured local backend server (<code>localhost:8000</code> by default) for analysis. No data leaves your machine to third-party servers.</li>
+        <li><strong>Stores</strong> analysis results in your local MongoDB instance only.</li>
+        <li>You can disable analysis per-platform or turn off all detection at any time from this page.</li>
+      </ul>
+      <div class="privacy-actions">
+        <button id="btnAcceptPrivacy" class="btn-primary">I Understand — Get Started</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="header">
+      <h1>Dead Internet Detector — Settings</h1>
+      <p>Configure platform adapters, sensitivity thresholds, and backend endpoints.</p>
+    </header>
+
+    <!-- Step 45: Sensitivity slider (display-only filtering, not a live backend threshold) -->
+    <div class="card">
+      <h2>Detection Sensitivity</h2>
+      <p class="card-desc">
+        Controls which badge labels are <strong>displayed</strong> in-page.
+        Lower = show everything. Higher = only show high-confidence detections.
+        This is a local display filter — it does not change backend model thresholds.
+      </p>
+      <div class="slider-row">
+        <span class="slider-label">Low</span>
+        <input type="range" id="sensitivitySlider" min="0" max="100" value="50" step="5">
+        <span class="slider-label">High</span>
+        <span class="sensitivity-readout" id="sensitivityVal">50%</span>
+      </div>
+      <p class="slider-note" id="sensitivityNote">
+        Showing: all detections (Human, AI Generated, Suspicious, Bot Network)
+      </p>
+    </div>
+
+    <!-- Platform toggles -->
+    <div class="card">
+      <h2>Enabled Platforms</h2>
+      <div class="toggle-group">
+        <label class="toggle-row">
+          <span>YouTube</span>
+          <input type="checkbox" id="toggleYoutube" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Reddit</span>
+          <input type="checkbox" id="toggleReddit" checked>
+        </label>
+        <label class="toggle-row">
+          <span>X / Twitter</span>
+          <input type="checkbox" id="toggleTwitter" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Instagram</span>
+          <input type="checkbox" id="toggleInstagram" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Flipkart (Shopping Reviews)</span>
+          <input type="checkbox" id="toggleFlipkart" checked>
+        </label>
+      </div>
+    </div>
+
+    <!-- Detection engine feature toggles -->
+    <div class="card">
+      <h2>Detection Engine Features</h2>
+      <div class="toggle-group">
+        <label class="toggle-row">
+          <span>Stage 1 — Profile Engine (Follower Ratio / Shannon Entropy)</span>
+          <input type="checkbox" id="toggleProfile" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Stage 2 — Content Engine (Binoculars Perplexity / Rhythm)</span>
+          <input type="checkbox" id="toggleContent" checked>
+        </label>
+        <label class="toggle-row">
+          <span>Stage 3 — Network Engine (SBERT / Cosine Sim / HDBSCAN)</span>
+          <input type="checkbox" id="toggleNetwork" checked>
+        </label>
+      </div>
+    </div>
+
+    <!-- Backend API -->
+    <div class="card">
+      <h2>Backend API Configuration</h2>
+      <div class="field-group">
+        <label for="backendUrl">Backend Server URL</label>
+        <input type="url" id="backendUrl" value="http://localhost:8000" placeholder="http://localhost:8000">
+      </div>
+      <div class="field-group">
+        <label for="apiKey">API Key</label>
+        <input type="password" id="apiKey" value="did_dev_key_secret">
+        <small class="notice-text">API keys in browser extensions provide rate/abuse prevention only — they are not cryptographic secrets.</small>
+      </div>
+    </div>
+
+    <!-- Privacy note (static, always visible) -->
+    <div class="card notice-card">
+      <h2>Privacy</h2>
+      <p>
+        Dead Internet Detector analyzes only publicly visible comment text and usernames
+        from your active browser tab. No private messages, credentials, or browsing history
+        are ever accessed. All analysis runs via your configured local backend server.
+      </p>
+    </div>
+
+    <div class="actions">
+      <button id="btnSave" class="btn-primary">Save Settings</button>
+      <span id="saveStatus" class="save-status"></span>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

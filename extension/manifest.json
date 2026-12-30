@@ -1,0 +1,104 @@
+{
+  "manifest_version": 3,
+  "name": "Dead Internet Detector",
+  "version": "1.0.1",
+  "description": "Detects AI-generated content, bot accounts, coordinated networks, and fake shopping reviews across YouTube, Reddit, X (Twitter), Instagram, and Flipkart.",
+    "permissions": [
+    "storage",
+    "activeTab",
+    "tabs",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*",
+    "*://youtube.com/*",
+    "*://*.youtube.com/*",
+    "*://reddit.com/*",
+    "*://*.reddit.com/*",
+    "https://www.reddit.com/*",
+    "https://*.reddit.com/*",
+    "*://twitter.com/*",
+    "*://*.twitter.com/*",
+    "*://x.com/*",
+    "*://*.x.com/*",
+    "*://instagram.com/*",
+    "*://*.instagram.com/*",
+    "*://flipkart.com/*",
+    "*://*.flipkart.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://youtube.com/*",
+        "*://*.youtube.com/*"
+      ],
+      "js": ["content/youtube.js"],
+      "css": ["styles/badges.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://reddit.com/*",
+        "*://*.reddit.com/*",
+        "https://www.reddit.com/*",
+        "https://*.reddit.com/*"
+      ],
+      "js": ["content/reddit.js"],
+      "css": ["styles/badges.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://twitter.com/*",
+        "*://*.twitter.com/*",
+        "*://x.com/*",
+        "*://*.x.com/*"
+      ],
+      "js": ["content/twitter.js"],
+      "css": ["styles/badges.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://instagram.com/*",
+        "*://*.instagram.com/*",
+        "https://www.instagram.com/*",
+        "https://*.instagram.com/*"
+      ],
+      "js": ["content/instagram.js"],
+      "css": ["styles/badges.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://flipkart.com/*",
+        "*://*.flipkart.com/*"
+      ],
+      "js": [
+        "config/flipkart_selectors.js",
+        "content/common.js",
+        "content/flipkart.js"
+      ],
+      "css": ["styles/badges.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
